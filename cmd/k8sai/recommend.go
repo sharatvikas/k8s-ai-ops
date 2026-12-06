@@ -380,13 +380,13 @@ func generateRecommendationPatches(ctx context.Context, client *anthropic.Client
 			if c.underProvisioned {
 				direction = "under-provisioned"
 			}
-			sb.WriteString(fmt.Sprintf(
+			fmt.Fprintf(&sb,
 				"- %s %s/%s container=%s: %s\n  Current: cpu=%dm/%dm mem=%dMi/%dMi\n  Max observed: cpu=%dm mem=%dMi\n  Suggested: cpu_req=%dm cpu_lim=%dm mem_req=%dMi mem_lim=%dMi\n\n",
 				a.kind, a.namespace, a.name, c.name, direction,
 				c.cpuRequest, c.cpuLimit, c.memRequest/1024/1024, c.memLimit/1024/1024,
 				c.cpuUsageMax, c.memUsageMax/1024/1024,
 				c.cpuRequestRec, c.cpuLimitRec, c.memRequestRec/1024/1024, c.memLimitRec/1024/1024,
-			))
+			)
 		}
 	}
 

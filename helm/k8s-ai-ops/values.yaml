@@ -13,7 +13,7 @@ serviceAccount:
   annotations: {}
 
 # Claude model used for AI analysis
-anthropicModel: "claude-haiku-4-5-20251001"
+anthropicModel: "claude-haiku-5-5"
 
 # Anthropic API key — prefer referencing an existing secret
 anthropicApiKey:

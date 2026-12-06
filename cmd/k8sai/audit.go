@@ -402,19 +402,20 @@ func getAuditRemediation(ctx context.Context, findings []AuditFinding, namespace
 	client := anthropic.NewClient()
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("Kubernetes namespace %q has the following security findings:\n\n", namespace))
+	fmt.Fprintf(&sb, "Kubernetes namespace %q has the following security findings:\n\n", namespace)
 	for i, f := range findings {
 		if i >= 20 { // cap prompt size
-			sb.WriteString(fmt.Sprintf("... and %d more findings\n", len(findings)-20))
+			fmt.Fprintf(&sb, "... and %d more findings\n", len(findings)-20)
 			break
 		}
-		sb.WriteString(fmt.Sprintf("[%s] %s — %s\n  Resource: %s\n  Fix: %s\n\n",
-			f.Severity, f.Category, f.Detail, f.Resource, f.Remediation))
+		fmt.Fprintf(&sb, "[%s] %s — %s\n  Resource: %s\n  Fix: %s\n\n",
+			f.Severity, f.Category, f.Detail, f.Resource, f.Remediation)
+
 	}
 	sb.WriteString("\nProvide a prioritized remediation plan with specific kubectl commands or YAML patches.")
 
 	resp, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-		Model:     anthropic.ModelClaudeSonnet4_5,
+		Model:     anthropic.ModelClaudeSonnet5_5,
 		MaxTokens: 1500,
 		Messages:  []anthropic.MessageParam{anthropic.NewUserMessage(anthropic.NewTextBlock(sb.String()))},
 	})

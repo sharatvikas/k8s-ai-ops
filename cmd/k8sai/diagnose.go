@@ -300,25 +300,27 @@ func collectNamespaceSnapshot(ctx context.Context, cs kubernetes.Interface, name
 func (s *namespaceSnapshot) text() string {
 	var b strings.Builder
 
-	b.WriteString(fmt.Sprintf("=== Namespace Snapshot: %s (at %s) ===\n\n",
-		s.namespace, s.collectedAt.Format(time.RFC3339)))
+	fmt.Fprintf(&b, "=== Namespace Snapshot: %s (at %s) ===\n\n",
+		s.namespace, s.collectedAt.Format(time.RFC3339))
 
-	b.WriteString(fmt.Sprintf("Pods: %d total, %d running, %d failing\n",
-		s.totalPods, s.runningPods, len(s.failingPods)))
+	fmt.Fprintf(&b, "Pods: %d total, %d running, %d failing\n",
+		s.totalPods, s.runningPods, len(s.failingPods))
 
 	if len(s.failingPods) > 0 {
 		b.WriteString("\nFailing Pods:\n")
 		for _, p := range s.failingPods {
-			b.WriteString(fmt.Sprintf("  - %s [%s] reason=%s restarts=%d age=%s\n",
-				p.name, p.phase, p.reason, p.restarts, p.age.Round(time.Second)))
+			fmt.Fprintf(&b, "  - %s [%s] reason=%s restarts=%d age=%s\n",
+				p.name, p.phase, p.reason, p.restarts, p.age.Round(time.Second))
+
 		}
 	}
 
 	if len(s.restartLeaders) > 0 {
 		b.WriteString("\nHigh Restart Pods:\n")
 		for _, p := range s.restartLeaders {
-			b.WriteString(fmt.Sprintf("  - %s restarts=%d phase=%s\n",
-				p.name, p.restarts, p.phase))
+			fmt.Fprintf(&b, "  - %s restarts=%d phase=%s\n",
+				p.name, p.restarts, p.phase)
+
 		}
 	}
 
@@ -328,23 +330,26 @@ func (s *namespaceSnapshot) text() string {
 		if d.ready < d.desired {
 			status = fmt.Sprintf("DEGRADED (%d/%d ready)", d.ready, d.desired)
 		}
-		b.WriteString(fmt.Sprintf("  - %s: desired=%d ready=%d updated=%d [%s]\n",
-			d.name, d.desired, d.ready, d.updated, status))
+		fmt.Fprintf(&b, "  - %s: desired=%d ready=%d updated=%d [%s]\n",
+			d.name, d.desired, d.ready, d.updated, status)
+
 	}
 
 	if len(s.hpas) > 0 {
 		b.WriteString("\nHPAs:\n")
 		for _, h := range s.hpas {
-			b.WriteString(fmt.Sprintf("  - %s: min=%d max=%d current=%d desired=%d cpu_target=%d%% cpu_current=%d%%\n",
-				h.name, h.minReplicas, h.maxReplicas, h.current, h.desired, h.cpuTarget, h.cpuCurrent))
+			fmt.Fprintf(&b, "  - %s: min=%d max=%d current=%d desired=%d cpu_target=%d%% cpu_current=%d%%\n",
+				h.name, h.minReplicas, h.maxReplicas, h.current, h.desired, h.cpuTarget, h.cpuCurrent)
+
 		}
 	}
 
 	if len(s.recentEvents) > 0 {
 		b.WriteString("\nRecent Warning Events (top 15 by count):\n")
 		for _, ev := range s.recentEvents {
-			b.WriteString(fmt.Sprintf("  [x%d, %s ago] %s/%s %s: %s\n",
-				ev.count, ev.age.Round(time.Second), ev.kind, ev.name, ev.reason, truncateMsg(ev.message, 120)))
+			fmt.Fprintf(&b, "  [x%d, %s ago] %s/%s %s: %s\n",
+				ev.count, ev.age.Round(time.Second), ev.kind, ev.name, ev.reason, truncateMsg(ev.message, 120))
+
 		}
 	}
 
@@ -383,7 +388,7 @@ Namespace snapshot:
 %s`, s.text())
 
 	msg, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-		Model:     anthropic.ModelClaudeSonnet4_5,
+		Model:     anthropic.ModelClaudeSonnet5_5,
 		MaxTokens: 2000,
 		Messages:  []anthropic.MessageParam{anthropic.NewUserMessage(anthropic.NewTextBlock(prompt))},
 	})

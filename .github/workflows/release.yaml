@@ -26,9 +26,9 @@ jobs:
           fetch-depth: 0   # Need full history for changelog
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.23"
+          go-version-file: go.mod
           cache: true
 
       - name: Run tests (gate)
