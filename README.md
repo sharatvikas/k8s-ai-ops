@@ -57,7 +57,7 @@ Confidence: HIGH  •  Auto-remediate? [y/N]
 │  └────────────────────────┬───────────────────────────┘  │
 │                           │                              │
 │  ┌────────────────────────▼───────────────────────────┐  │
-│  │              Claude API (claude-opus-4)            │  │
+│  │              Claude API (claude-opus-5-5)            │  │
 │  │  System prompt: Senior SRE with K8s expertise      │  │
 │  │  Tool use: kubectl, Prometheus queries             │  │
 │  └────────────────────────────────────────────────────┘  │
@@ -182,7 +182,7 @@ Deployment, metrics Service, and optional ServiceMonitor / PDB.
 Key values (`helm/k8s-ai-ops/values.yaml`):
 
 ```yaml
-anthropicModel: "claude-haiku-4-5-20251001"   # model for in-cluster analyses
+anthropicModel: "claude-haiku-5-5"   # model for in-cluster analyses
 anthropicApiKey:
   existingSecret: ""        # name of a Secret holding ANTHROPIC_API_KEY
   value: ""                 # or inline (chart creates the Secret)

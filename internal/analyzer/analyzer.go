@@ -11,7 +11,7 @@ import (
 	"github.com/sharatvikas/k8s-ai-ops/internal/collector"
 )
 
-const defaultModel = "claude-opus-4-6"
+const defaultModel = "claude-opus-5-5"
 
 const systemPrompt = `You are a Senior Site Reliability Engineer with deep Kubernetes expertise.
 
@@ -158,7 +158,7 @@ func (a *Analyzer) query(ctx context.Context, userMessage string) (string, error
 		},
 	})
 	if err != nil {
-		return "", fmt.Errorf("Claude API error: %w", err)
+		return "", fmt.Errorf("claude API error: %w", err)
 	}
 
 	var sb strings.Builder
@@ -174,23 +174,23 @@ func buildPodDiagnosisPrompt(pc *collector.PodContext) string {
 	var sb strings.Builder
 
 	sb.WriteString("Diagnose this Kubernetes pod issue:\n\n")
-	sb.WriteString(fmt.Sprintf("Pod: %s/%s\n", pc.Namespace, pc.Name))
-	sb.WriteString(fmt.Sprintf("Phase: %s\n", pc.Phase))
-	sb.WriteString(fmt.Sprintf("Node: %s\n\n", pc.NodeName))
+	fmt.Fprintf(&sb, "Pod: %s/%s\n", pc.Namespace, pc.Name)
+	fmt.Fprintf(&sb, "Phase: %s\n", pc.Phase)
+	fmt.Fprintf(&sb, "Node: %s\n\n", pc.NodeName)
 
 	if pc.IncidentID != "" {
-		sb.WriteString(fmt.Sprintf("Incident: %s\n\n", pc.IncidentID))
+		fmt.Fprintf(&sb, "Incident: %s\n\n", pc.IncidentID)
 	}
 
 	if len(pc.ContainerStatuses) > 0 {
 		sb.WriteString("CONTAINER STATUS:\n")
 		for _, cs := range pc.ContainerStatuses {
-			sb.WriteString(fmt.Sprintf("  %s: ready=%v, restarts=%d\n", cs.Name, cs.Ready, cs.RestartCount))
+			fmt.Fprintf(&sb, "  %s: ready=%v, restarts=%d\n", cs.Name, cs.Ready, cs.RestartCount)
 			if cs.State != "" {
-				sb.WriteString(fmt.Sprintf("    State: %s\n", cs.State))
+				fmt.Fprintf(&sb, "    State: %s\n", cs.State)
 			}
 			if cs.LastState != "" {
-				sb.WriteString(fmt.Sprintf("    LastState: %s\n", cs.LastState))
+				fmt.Fprintf(&sb, "    LastState: %s\n", cs.LastState)
 			}
 		}
 	}
@@ -198,7 +198,7 @@ func buildPodDiagnosisPrompt(pc *collector.PodContext) string {
 	if len(pc.Events) > 0 {
 		sb.WriteString("\nRECENT EVENTS:\n")
 		for _, e := range pc.Events {
-			sb.WriteString(fmt.Sprintf("  [%s] %s (x%d)\n", e.Reason, e.Message, e.Count))
+			fmt.Fprintf(&sb, "  [%s] %s (x%d)\n", e.Reason, e.Message, e.Count)
 		}
 	}
 
@@ -210,7 +210,7 @@ func buildPodDiagnosisPrompt(pc *collector.PodContext) string {
 	}
 
 	if pc.RecentDeployment != "" {
-		sb.WriteString(fmt.Sprintf("\nRECENT DEPLOYMENT: %s\n", pc.RecentDeployment))
+		fmt.Fprintf(&sb, "\nRECENT DEPLOYMENT: %s\n", pc.RecentDeployment)
 	}
 
 	return sb.String()

@@ -122,13 +122,14 @@ func (c *OperatorCollector) CollectLatestEvent(ctx context.Context, namespace, r
 	}
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("Recent events for %s/%s:\n", namespace, resourceName))
+	fmt.Fprintf(&sb, "Recent events for %s/%s:\n", namespace, resourceName)
 	count := 0
 	for _, ev := range eventList.Items {
 		if ev.InvolvedObject.Name == resourceName {
-			sb.WriteString(fmt.Sprintf("  [%s] %s/%s: %s\n",
+			fmt.Fprintf(&sb, "  [%s] %s/%s: %s\n",
 				ev.LastTimestamp.Format(time.RFC3339),
-				ev.Type, ev.Reason, ev.Message))
+				ev.Type, ev.Reason, ev.Message)
+
 			count++
 			if count >= 10 {
 				break

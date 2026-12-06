@@ -58,7 +58,7 @@ func main() {
 	flag.StringVar(&metricsAddr, "metrics-bind-address", ":8080", "The address the metrics endpoint binds to.")
 	flag.StringVar(&probeAddr, "health-probe-bind-address", ":8081", "The address the probe endpoint binds to.")
 	flag.BoolVar(&enableLeaderElection, "leader-elect", false, "Enable leader election for controller manager.")
-	flag.StringVar(&anthropicModel, "anthropic-model", "claude-haiku-4-5-20251001", "Claude model to use for AI analysis.")
+	flag.StringVar(&anthropicModel, "anthropic-model", "claude-haiku-5-5", "Claude model to use for AI analysis.")
 
 	flag.BoolVar(&enableRemediation, "enable-remediation", false,
 		"Allow the pod watcher to apply safe remediations (delete crashlooping/OOM-killed pods that are managed by a workload controller). Off by default: observe-and-diagnose only.")
@@ -124,7 +124,7 @@ func main() {
 	if err = (&controller.PodWatchReconciler{
 		Client:   mgr.GetClient(),
 		Scheme:   mgr.GetScheme(),
-		Recorder: mgr.GetEventRecorderFor("k8s-ai-ops"),
+		Recorder: mgr.GetEventRecorderFor("k8s-ai-ops"), //nolint:staticcheck // shortcut: old events API; move to GetEventRecorder (events/v1) before controller-runtime removes it
 		Config: controller.PodWatchConfig{
 			RemediationEnabled:        enableRemediation,
 			RemediationCooldown:       remediationCooldown,

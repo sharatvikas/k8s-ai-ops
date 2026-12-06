@@ -106,7 +106,7 @@ func (r *AIInsightReconciler) runAnalysis(
 	switch insight.Spec.AnalysisType {
 	case "Diagnose":
 		if target.Kind != "Pod" {
-			return "", fmt.Errorf("Diagnose requires Kind=Pod, got %s", target.Kind)
+			return "", fmt.Errorf("diagnose requires Kind=Pod, got %s", target.Kind)
 		}
 		podCtx, err := col.CollectPodContext(ctx, target.Namespace, target.Name)
 		if err != nil {
@@ -127,7 +127,7 @@ func (r *AIInsightReconciler) runAnalysis(
 
 	case "Recommend":
 		if target.Kind != "Deployment" {
-			return "", fmt.Errorf("Recommend requires Kind=Deployment, got %s", target.Kind)
+			return "", fmt.Errorf("recommend requires Kind=Deployment, got %s", target.Kind)
 		}
 		resCtx, err := col.CollectResourceMetrics(ctx, target.Namespace, target.Name)
 		if err != nil {
