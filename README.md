@@ -1,6 +1,6 @@
 # k8s-ai-ops
 
-> **AI-powered Kubernetes operations assistant.** Uses Claude API + live cluster context to diagnose degraded pods, explain events in plain English, suggest fixes, and optionally auto-remediate — all from your terminal or Slack.
+> **AI-powered Kubernetes operations assistant.** Uses Claude API + live cluster context to diagnose degraded pods, explain events in plain English, suggest fixes, and optionally auto-remediate — from your terminal or as an in-cluster operator.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Go 1.22+](https://img.shields.io/badge/go-1.22+-00ADD8.svg)](https://go.dev)
@@ -42,27 +42,29 @@ Confidence: HIGH  •  Auto-remediate? [y/N]
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    subgraph CLI["k8sai CLI (your kubeconfig)"]
+        D["diagnose"] ~~~ A["audit"] ~~~ R["recommend"] ~~~ T["top"] ~~~ W["watch"]
+    end
+    subgraph OP["Operator (in-cluster)"]
+        PW["PodWatch controller<br/>detects CrashLoop / ImagePull / OOM"]
+        AI["AIInsight controller<br/>runs requested analyses"]
+        PW -- "files AIInsight CR" --> AI
+        PW -. "opt-in, cooldown + circuit breaker" .-> REM["safe remediation"]
+    end
+    K[("Kubernetes API<br/>pods · events · logs ·<br/>deployments · HPAs · metrics")]
+    CLI --> COL["collector"]
+    AI --> COL
+    PW --> K
+    COL --> K
+    COL --> AN["analyzer<br/>Claude, senior-SRE prompt"]
+    AN --> OUT1["terminal report"]
+    AN --> OUT2["AIInsight .status"]
+    PW --> OUT3["k8s Events + Prometheus counters"]
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    k8s-ai-ops                           │
-│                                                         │
-│  ┌──────────┐    ┌──────────────┐    ┌───────────────┐  │
-│  │  CLI     │    │  Operator    │    │  Slack Bot    │  │
-│  │ (k8sai)  │    │  (in-cluster)│    │  (optional)   │  │
-│  └────┬─────┘    └──────┬───────┘    └───────┬───────┘  │
-│       │                 │                    │           │
-│  ┌────▼─────────────────▼────────────────────▼────────┐  │
-│  │              Context Collector                     │  │
-│  │  Pod events │ Logs │ Metrics │ Recent Deployments  │  │
-│  └────────────────────────┬───────────────────────────┘  │
-│                           │                              │
-│  ┌────────────────────────▼───────────────────────────┐  │
-│  │              Claude API (claude-opus-5-5)            │  │
-│  │  System prompt: Senior SRE with K8s expertise      │  │
-│  │  Tool use: kubectl, Prometheus queries             │  │
-│  └────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────┘
-```
+
+Claude never touches the cluster: the collector gathers read-only context, Claude explains it, and any remediation is deterministic code behind an explicit opt-in.
 
 ---
 
@@ -229,6 +231,7 @@ The `demo/` directory runs the operator end-to-end on a real Kubernetes cluster 
 
 ```bash
 # Requires a Kubernetes cluster (e.g. kind). Full step-by-step in demo/README.md.
+kind create cluster --name sre-platform
 docker build --target operator -t k8s-ai-ops:demo . && kind load docker-image k8s-ai-ops:demo --name sre-platform
 kubectl create namespace k8sai-demo
 helm install k8s-ai-ops ./helm/k8s-ai-ops -n k8sai-demo \
@@ -292,6 +295,7 @@ See [`docs/PROMPT_DESIGN.md`](docs/PROMPT_DESIGN.md) for the full prompt strateg
 - [ ] Multi-cluster support
 - [ ] OpenAI / Gemini backend support (pluggable)
 - [ ] VS Code extension
+- [ ] Slack bot front-end
 
 ---
 
