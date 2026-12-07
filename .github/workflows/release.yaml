@@ -51,7 +51,7 @@ jobs:
 
       - name: Docker metadata — CLI
         id: meta-cli
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE_CLI }}
           tags: |
@@ -64,7 +64,7 @@ jobs:
 
       - name: Docker metadata — Operator
         id: meta-operator
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE_OPERATOR }}
           tags: |
